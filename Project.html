@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Match Game</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f4f4f4;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #moves {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 90px);
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .card {
+            width: 90px;
+            height: 90px;
+            background: #4CAF50;
+            color: white;
+            font-size: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 10px;
+            user-select: none;
+        }
+
+        .card.flipped {
+            background: #fff;
+            color: #000;
+            border: 2px solid #4CAF50;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Memory Match Card Game</h1>
+    <p id="moves">Moves: 0</p>
+
+    <div class="game-board" id="gameBoard"></div>
+
+    <button onclick="restartGame()">Restart Game</button>
+
+    <script>
+        const emojis = ['🍎', '🍎', '🍌', '🍌', '🍇', '🍇', '🍉', '🍉'];
+
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+        let moves = 0;
+
+        const board = document.getElementById("gameBoard");
+        const movesDisplay = document.getElementById("moves");
+
+        function shuffle(array) {
+            array.sort(() => Math.random() - 0.5);
+        }
+
+        function createBoard() {
+            board.innerHTML = "";
+            shuffle(emojis);
+
+            emojis.forEach(emoji => {
+                const card = document.createElement("div");
+                card.classList.add("card");
+                card.dataset.emoji = emoji;
+                card.innerHTML = "?";
+
+                card.addEventListener("click", flipCard);
+
+                board.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (
+                lockBoard ||
+                this === firstCard ||
+                this.classList.contains("matched")
+            ) return;
+
+            this.innerHTML = this.dataset.emoji;
+            this.classList.add("flipped");
+
+            if (!firstCard) {
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            moves++;
+            movesDisplay.innerHTML = `Moves: ${moves}`;
+
+            checkMatch();
+        }
+
+        function checkMatch() {
+            const isMatch =
+                firstCard.dataset.emoji === secondCard.dataset.emoji;
+
+            if (isMatch) {
+                firstCard.classList.add("matched");
+                secondCard.classList.add("matched");
+
+                resetTurn();
+
+                if (document.querySelectorAll(".matched").length === emojis.length) {
+                    setTimeout(() => {
+                        alert(`Congratulations! You won in ${moves} moves.`);
+                    }, 300);
+                }
+            } else {
+                lockBoard = true;
+
+                setTimeout(() => {
+                    firstCard.innerHTML = "?";
+                    secondCard.innerHTML = "?";
+
+                    firstCard.classList.remove("flipped");
+                    secondCard.classList.remove("flipped");
+
+                    resetTurn();
+                }, 1000);
+            }
+        }
+
+        function resetTurn() {
+            [firstCard, secondCard] = [null, null];
+            lockBoard = false;
+        }
+
+        function restartGame() {
+            moves = 0;
+            movesDisplay.innerHTML = "Moves: 0";
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+            createBoard();
+        }
+
+        createBoard();
+    </script>
+
+</body>
+
+</html>
